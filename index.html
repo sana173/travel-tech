@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rovin — Chrome Orbit Footer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&family=Reddit+Sans:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --u: min(100vw / 1596, 100vh / 986);
+      --bg-page: #111;
+      --text-body: rgb(212, 212, 212);
+      --text-muted: rgba(212, 212, 212, 0.65);
+      --card-text: rgb(214, 226, 246);
+      --card-fill: rgba(20, 30, 52, 0.62);
+      --border-light: #3A5EA8;
+      --border-deep: #2F4F8F;
+      --badge-fill: rgba(28, 44, 78, 0.7);
+      --ice-blue: #7ab8ff;
+      --electric-blue: #4ea1ff;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      font-family: "Reddit Sans", system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .rovin-footer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-page);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Reference 1596x986 frame */
+    .rovin-stage {
+      position: relative;
+      width: calc(1596 * var(--u));
+      height: calc(986 * var(--u));
+      max-width: 100vw;
+      height: 100%;
+      margin: 0 auto;
+    }
+
+    /* Chrome sphere anchored bottom-right */
+    .chrome-sphere-art {
+      position: absolute;
+      right: calc(-48 * var(--u));
+      bottom: calc(-54 * var(--u));
+      width: calc(1240 * var(--u));
+      height: auto;
+      aspect-ratio: 1596 / 986;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      filter: contrast(1.04) saturate(1.08);
+    }
+
+    /* Subtle edge vignette for legibility */
+    .rovin-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 60% 56% at 78% 72%,
+          rgba(38, 96, 190, 0.14),
+          transparent 72%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(17, 17, 17, 0.88) 0%,
+          rgba(17, 17, 17, 0.44) 45%,
+          rgba(17, 17, 17, 0.08) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(17, 17, 17, 0.72) 0%,
+          rgba(17, 17, 17, 0.08) 36%,
+          rgba(17, 17, 17, 0.56) 100%
+        );
+    }
+
+    .rovin-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Headline at top (~104u) */
+    .headline-box {
+      position: absolute;
+      top: calc(44 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - calc(80 * var(--u)));
+      text-align: center;
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+
+    .headline-title {
+      font-family: "Golos Text", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: calc(104 * var(--u));
+      line-height: 1.04;
+      letter-spacing: -0.032em;
+    }
+
+    .headline-line-top {
+      display: block;
+      background: linear-gradient(180deg, #ffffff 12%, #d6e9ff 68%, #9cc4f5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .headline-line-bottom {
+      display: block;
+      background: linear-gradient(180deg, #8aa5cc 0%, #5b759d 58%, #3a4e6e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Left rail (~40% down) */
+    .left-panel {
+      position: absolute;
+      left: calc(88 * var(--u));
+      top: 40%;
+      width: calc(640 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(42 * var(--u));
+    }
+
+    .link-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(28 * var(--u));
+      opacity: 0;
+      transform: translateY(calc(24 * var(--u)));
+    }
+
+    .col-title {
+      font-family: "Reddit Sans", sans-serif;
+      font-weight: 600;
+      font-size: calc(14 * var(--u));
+      color: var(--text-muted);
+      margin-bottom: calc(14 * var(--u));
+    }
+
+    .col-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: calc(8 * var(--u));
+    }
+
+    .col-link {
+      display: inline-block;
+      font-size: calc(16 * var(--u));
+      line-height: 1.4;
+      color: var(--text-body);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+
+    .col-link:hover,
+    .col-link:focus-visible {
+      color: #ffffff;
+      outline: none;
+    }
+
+    .col-address {
+      font-style: normal;
+      font-size: calc(16 * var(--u));
+      line-height: 1.42;
+      color: var(--text-body);
+    }
+
+    /* Certification */
+    .cert-section {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(12 * var(--u));
+      opacity: 0;
+      transform: translateY(calc(16 * var(--u)));
+    }
+
+    .cert-caption {
+      font-size: calc(13 * var(--u));
+      color: var(--text-muted);
+    }
+
+    .cert-name {
+      font-family: "Golos Text", sans-serif;
+      font-weight: 500;
+      font-size: calc(22 * var(--u));
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--card-text);
+    }
+
+    .cert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+      padding: calc(10 * var(--u)) calc(16 * var(--u));
+      margin-top: calc(4 * var(--u));
+      background: var(--badge-fill);
+      border: 1px solid var(--border-deep);
+      border-radius: calc(12 * var(--u));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--card-text);
+      transition:
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        background-color 220ms ease;
+      cursor: default;
+    }
+
+    .cert-badge:hover {
+      border-color: var(--ice-blue);
+      background: rgba(34, 56, 98, 0.82);
+      box-shadow:
+        0 0 calc(20 * var(--u)) rgba(78, 161, 255, 0.3),
+        inset 0 0 calc(10 * var(--u)) rgba(122, 184, 255, 0.14);
+    }
+
+    .cert-shield-icon {
+      width: calc(24 * var(--u));
+      height: calc(24 * var(--u));
+      flex-shrink: 0;
+      color: var(--ice-blue);
+    }
+
+    .cert-badge-label {
+      display: flex;
+      flex-direction: column;
+      font-family: "Reddit Sans", sans-serif;
+      font-weight: 600;
+      font-size: calc(11 * var(--u));
+      line-height: 1.18;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--card-text);
+    }
+
+    /* Frosted glass feature cards floating over lower-right sphere */
+    .glass-stack {
+      position: absolute;
+      right: calc(96 * var(--u));
+      bottom: calc(96 * var(--u));
+      width: calc(360 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(18 * var(--u));
+      z-index: 4;
+    }
+
+    .feature-glass-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      padding: calc(18 * var(--u)) calc(22 * var(--u));
+      background: var(--card-fill);
+      border: 1px solid var(--border-deep);
+      border-top-color: var(--border-light);
+      border-left-color: var(--border-light);
+      border-radius: calc(18 * var(--u));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--card-text);
+      box-shadow:
+        0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(4, 10, 24, 0.55),
+        inset 0 1px 0 rgba(154, 198, 255, 0.22);
+      opacity: 0;
+      transition:
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        background-color 220ms ease;
+    }
+
+    .feature-glass-card--1 {
+      --tilt: -2.6deg;
+      --offset-x: calc(-14 * var(--u));
+      transform: translate3d(var(--offset-x), calc(28 * var(--u)), 0) rotate(var(--tilt));
+    }
+
+    .feature-glass-card--2 {
+      --tilt: 1.8deg;
+      --offset-x: calc(12 * var(--u));
+      transform: translate3d(var(--offset-x), calc(28 * var(--u)), 0) rotate(var(--tilt));
+    }
+
+    .feature-glass-card--3 {
+      --tilt: -1.4deg;
+      --offset-x: calc(-6 * var(--u));
+      transform: translate3d(var(--offset-x), calc(28 * var(--u)), 0) rotate(var(--tilt));
+    }
+
+    .feature-glass-card.is-settled {
+      opacity: 1;
+      transform: translate3d(var(--offset-x), 0, 0) rotate(var(--tilt));
+    }
+
+    .feature-glass-card.is-settled:hover {
+      transform: translate3d(var(--offset-x), calc(-7 * var(--u)), 0) rotate(0deg);
+      border-color: var(--ice-blue);
+      background: rgba(25, 39, 68, 0.76);
+      box-shadow:
+        0 calc(20 * var(--u)) calc(42 * var(--u)) rgba(6, 16, 38, 0.72),
+        0 0 calc(22 * var(--u)) rgba(78, 161, 255, 0.25),
+        inset 0 1px 0 rgba(190, 220, 255, 0.38);
+    }
+
+    .feature-icon {
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+      flex-shrink: 0;
+      color: var(--ice-blue);
+    }
+
+    .feature-text {
+      font-family: "Reddit Sans", sans-serif;
+      font-weight: 600;
+      font-size: calc(16 * var(--u));
+      line-height: 1.32;
+      color: var(--card-text);
+    }
+
+    /* Entrance animations (~1.8s sequence) */
+    @keyframes clipRiseHeadline {
+      0% {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translateX(-50%) translateY(calc(28 * var(--u)));
+      }
+      100% {
+        opacity: 1;
+        clip-path: inset(0 0 0% 0);
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @keyframes riseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(calc(22 * var(--u)));
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .rovin-footer.is-playing .headline-box {
+      animation: clipRiseHeadline 780ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
+    }
+
+    .rovin-footer.is-playing .link-columns {
+      animation: riseIn 680ms cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+    }
+
+    .rovin-footer.is-playing .cert-section {
+      animation: riseIn 640ms cubic-bezier(0.22, 1, 0.36, 1) 1160ms forwards;
+    }
+
+    /* Tablet and portrait (under 1024px): stacked layout with art behind */
+    @media (max-width: 1023px) {
+      html,
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .rovin-footer {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      .rovin-stage {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        max-width: 100%;
+      }
+
+      .chrome-sphere-art {
+        position: fixed;
+        right: -18vw;
+        bottom: -6vh;
+        width: 125vw;
+        max-width: none;
+        height: auto;
+        opacity: 0.52;
+        z-index: 0;
+      }
+
+      .rovin-vignette {
+        position: fixed;
+        z-index: 1;
+        background: linear-gradient(
+          180deg,
+          rgba(17, 17, 17, 0.85) 0%,
+          rgba(17, 17, 17, 0.65) 55%,
+          rgba(17, 17, 17, 0.88) 100%
+        );
+      }
+
+      .rovin-layer {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        padding: 40px 24px 48px;
+      }
+
+      .headline-box {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        text-align: left;
+      }
+
+      .headline-title {
+        font-size: clamp(40px, 8.2vw, 72px);
+        line-height: 1.06;
+      }
+
+      .left-panel {
+        position: static;
+        width: 100%;
+        gap: 32px;
+      }
+
+      .link-columns {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 24px;
+      }
+
+      .col-title {
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .col-link,
+      .col-address {
+        font-size: 15px;
+      }
+
+      .cert-name {
+        font-size: 19px;
+      }
+
+      .cert-badge {
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+
+      .cert-shield-icon {
+        width: 22px;
+        height: 22px;
+      }
+
+      .cert-badge-label {
+        font-size: 10.5px;
+      }
+
+      .glass-stack {
+        position: static;
+        width: 100%;
+        gap: 14px;
+      }
+
+      .feature-glass-card {
+        padding: 16px 18px;
+        border-radius: 16px;
+      }
+
+      .feature-glass-card--1,
+      .feature-glass-card--2,
+      .feature-glass-card--3 {
+        --tilt: 0deg;
+        --offset-x: 0px;
+      }
+
+      .feature-icon {
+        width: 24px;
+        height: 24px;
+      }
+
+      .feature-text {
+        font-size: 15px;
+      }
+
+      @keyframes clipRiseHeadline {
+        0% {
+          opacity: 0;
+          clip-path: inset(0 0 100% 0);
+          transform: translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          clip-path: inset(0 0 0% 0);
+          transform: translateY(0);
+        }
+      }
+
+      .rovin-footer.is-playing .headline-box {
+        animation: clipRiseHeadline 780ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
+      }
+    }
+
+    /* Reduced motion: static */
+    @media (prefers-reduced-motion: reduce) {
+      .rovin-footer.is-playing .headline-box,
+      .rovin-footer.is-playing .link-columns,
+      .rovin-footer.is-playing .cert-section,
+      .feature-glass-card,
+      .feature-glass-card.is-settled,
+      .feature-glass-card.is-settled:hover,
+      .col-link,
+      .cert-badge {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        clip-path: none !important;
+      }
+
+      .headline-box {
+        transform: translateX(-50%);
+      }
+
+      @media (max-width: 1023px) {
+        .headline-box {
+          transform: none;
+        }
+      }
+
+      .link-columns,
+      .cert-section {
+        transform: none;
+      }
+
+      .feature-glass-card,
+      .feature-glass-card.is-settled,
+      .feature-glass-card.is-settled:hover {
+        transform: translate3d(var(--offset-x, 0px), 0, 0) rotate(var(--tilt, 0deg));
+      }
+    }
+  </style>
+</head>
+<body>
+  <footer class="rovin-footer" id="rovinFooter" aria-label="Rovin Footer">
+    <div class="rovin-stage">
+      <img
+        class="chrome-sphere-art"
+        src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/6e8f5228-3a76-453d-a3de-610a8f8cfc09.webp"
+        alt="Ribbed black chrome sphere illuminated with ice-blue and electric blue rim light"
+        width="1596"
+        height="986"
+      />
+      <div class="rovin-vignette" aria-hidden="true"></div>
+
+      <div class="rovin-layer">
+        <div class="headline-box">
+          <h1 class="headline-title">
+            <span class="headline-line-top">Your Passport to see</span>
+            <span class="headline-line-bottom">the World</span>
+          </h1>
+        </div>
+
+        <div class="left-panel">
+          <nav class="link-columns" aria-label="Rovin footer links">
+            <div>
+              <h2 class="col-title">Legal</h2>
+              <ul class="col-links">
+                <li><a class="col-link" href="#privacy-policy">Privacy Policy</a></li>
+                <li><a class="col-link" href="#terms-of-service">Terms of Service</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 class="col-title">Our Address</h2>
+              <address class="col-address">
+                14 Quay Street, Leith<br />
+                EH6 6LX, UK
+              </address>
+            </div>
+
+            <div>
+              <h2 class="col-title">Rovin</h2>
+              <ul class="col-links">
+                <li><a class="col-link" href="#travel-cards">Travel Cards</a></li>
+                <li><a class="col-link" href="#global-wallets">Global Wallets</a></li>
+              </ul>
+            </div>
+          </nav>
+
+          <section class="cert-section" aria-label="Security Certification">
+            <p class="cert-caption">We are certified by:</p>
+            <p class="cert-name">
+              The Payment Card Industry<br />
+              Data Security Standard
+            </p>
+            <div class="cert-badge" role="status" aria-label="Secure Certified">
+              <svg
+                class="cert-shield-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 2.5L4.5 5.8v5.9c0 4.9 3.2 9.4 7.5 10.8 4.3-1.4 7.5-5.9 7.5-10.8V5.8L12 2.5z" />
+                <path d="M9.2 12.2l1.9 1.9 3.8-4" />
+              </svg>
+              <span class="cert-badge-label">
+                <span>SECURE</span>
+                <span>CERTIFIED</span>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <aside class="glass-stack" aria-label="Travel money features">
+          <article class="feature-glass-card feature-glass-card--1">
+            <svg
+              class="feature-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+              <line x1="2.5" y1="10" x2="21.5" y2="10" />
+              <line x1="6.5" y1="15" x2="11" y2="15" />
+            </svg>
+            <p class="feature-text">
+              Global Physical and<br />
+              Virtual Cards
+            </p>
+          </article>
+
+          <article class="feature-glass-card feature-glass-card--2">
+            <svg
+              class="feature-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+            <p class="feature-text">
+              Local and<br />
+              International payment
+            </p>
+          </article>
+
+          <article class="feature-glass-card feature-glass-card--3">
+            <svg
+              class="feature-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8.5 12.3l2.3 2.3 4.8-5" />
+            </svg>
+            <p class="feature-text">
+              Travel and Lifestyle<br />
+              friendly features
+            </p>
+          </article>
+        </aside>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const footer = document.getElementById("rovinFooter");
+      if (!footer) return;
+
+      const cards = Array.from(footer.querySelectorAll(".feature-glass-card"));
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReducedMotion) {
+        cards.forEach((card) => card.classList.add("is-settled"));
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        footer.classList.add("is-playing");
+
+        const delays = [680, 840, 1000];
+        cards.forEach((card, idx) => {
+          window.setTimeout(() => {
+            card.classList.add("is-settled");
+          }, delays[idx] ?? 700 + idx * 160);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
